@@ -1,0 +1,22 @@
+{
+  "name": "cheerlights-pixel-font",
+  "version": "1.0.0",
+  "description": "CheerLights Pixel: a 5 by 7 pixel font for LED matrices and small screens, with accents and symbols, as one C header.",
+  "keywords": ["font", "pixel font", "led matrix", "neopixel", "cheerlights"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cheerlights/cheerlights-pixel-font.git"
+  },
+  "homepage": "https://cheerlights.com",
+  "license": "OFL-1.1",
+  "frameworks": "*",
+  "platforms": "*",
+  "headers": "cheerlights_pixel.h",
+  "build": {
+    "srcDir": "dist/c",
+    "includeDir": "dist/c"
+  },
+  "export": {
+    "include": ["dist/c", "library.json", "LICENSE", "README.md"]
+  }
+}

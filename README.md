@@ -51,6 +51,7 @@ for (const char* p = "Zo\xc3\xab \xe2\x99\xa5"; *p;) {  // "Zoë ♥" as UTF-8
 }
 ```
 
+With PlatformIO, add `lib_deps = https://github.com/cheerlights/cheerlights-pixel-font.git#v1.0.0` instead of copying the header.
 On AVR boards such as the Uno the glyph data stays in flash, so the whole font costs no RAM.
 [`examples/arduino/ScrollText`](https://github.com/cheerlights/cheerlights-pixel-font/blob/main/examples/arduino/ScrollText/ScrollText.ino) scrolls a message across an 8 by 32 NeoPixel panel.
 
