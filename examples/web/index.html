@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CheerLights Pixel on a web page</title>
+<style>
+  /* The font is drawn on an 8-pixel grid: use sizes in steps of 8px (16, 24, 32...) so each pixel lands whole. */
+  @font-face {
+    font-family: "CheerLights Pixel";
+    src: url("../../dist/fonts/CheerLightsPixel-Regular.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "CheerLights Pixel LED";
+    src: url("../../dist/fonts/CheerLightsPixelLED-Regular.woff2") format("woff2");
+  }
+  body { margin: 0; padding: 32px; background: #14161c; color: #f5f5eb; }
+  .pixel { font: 32px/1.25 "CheerLights Pixel", monospace; -webkit-font-smoothing: none; }
+  .led { font: 48px/1.25 "CheerLights Pixel LED", monospace; color: #ff9614; }
+  .color { color: #ff2818; }
+</style>
+</head>
+<body>
+  <p class="led">CheerLights &#x2665;</p>
+  <p class="pixel">Zo&euml;'s lights are <span class="color">red</span> &#x1F384; 25&deg;</p>
+  <p class="pixel">&#xE002;&#xE002;&#xE002;&#xE002;&#xE002;&#xE002;&#xE002;&#xE002;</p>
+</body>
+</html>

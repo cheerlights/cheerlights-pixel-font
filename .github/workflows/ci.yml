@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Generated files match the sources
+        run: uv run tools/build.py --check
+      - name: Tests (glyphs, every output read back, the C header compiled, the MicroPython module)
+        run: uv run --group dev pytest -q
+      - name: Python package builds
+        run: uv build --out-dir build

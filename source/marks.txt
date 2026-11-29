@@ -1,0 +1,56 @@
+# CheerLights Pixel: accent marks.
+#
+# Each mark is a header, then its rows. Marks above have 2 rows and sit on rows 0 and 1, over a
+# lowercase letter or a 5-row capital. A mark whose second row is dark leaves a gap above the letter.
+# Marks below have 1 row and sit on row 7, under a letter with no descender.
+# tools/font.py names which combining character each mark stands for.
+
+above grave
+#.
+.#
+
+above acute
+.#
+#.
+
+above circumflex
+.#.
+#.#
+
+above tilde
+##..
+..##
+
+above macron
+###
+...
+
+above breve
+#..#
+.##.
+
+above dotaccent
+#
+.
+
+above dieresis
+#.#
+...
+
+above ring
+###
+#.#
+
+above hungarumlaut
+.#.#
+#.#.
+
+above caron
+#.#
+.#.
+
+below cedilla
+#
+
+below ogonek
+#
