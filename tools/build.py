@@ -24,7 +24,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from font import ROOT, ROWS, build  # noqa: E402
+from font import IGNORED, ROOT, ROWS, build, load_aliases, with_aliases  # noqa: E402
 
 FAMILY = "CheerLights Pixel"
 VERSION = "1.0.0"
@@ -47,11 +47,24 @@ def advance(g):
 
 # ---------------------------------------------------------------- C header
 
-def c_header(font):
-    cols, table = [], []
+def column_store(font):
+    """One run of columns per drawn glyph; an alias points at its glyph's run. Returns (columns, {code: offset})."""
+    cols, offsets = [], {}
     for code, g in font.items():
-        table.append((code, len(cols), g.width, 1 if g.join else 0, g.name))
-        cols.extend(g.columns())
+        if g.alias_of is None:
+            offsets[code] = len(cols)
+            cols.extend(g.columns())
+    for code, g in font.items():
+        if g.alias_of is not None:
+            offsets[code] = offsets[g.alias_of]
+    return cols, offsets
+
+
+def c_header(font):
+    cols, offsets = column_store(font)
+    table = [(code, offsets[code], g.width, 1 if g.join else 0, g.name + (" (alias)" if g.alias_of else ""))
+             for code, g in font.items()]
+    ignored = " || ".join(f"code == 0x{c:04x}" for c in IGNORED)
     out = [
         f"// {FAMILY} {VERSION}: a 5 by 7 pixel font for LED matrices and small screens, with accents and symbols.",
         f"// {COPYRIGHT}",
@@ -121,6 +134,12 @@ def c_header(font):
         "  return 0;",
         "}",
         "",
+        "// Whether a code point draws as nothing and takes no room: the variation selectors a phone puts after an",
+        "// emoji (the red heart is U+2764 U+FE0F) and the zero-width joiner. Skip these before looking a glyph up.",
+        "static inline int cl_pixel_ignored(uint32_t code) {",
+        f"  return {ignored};",
+        "}",
+        "",
         "// Column x (0 to width - 1) of a glyph: bit 0 is the top row.",
         "static inline uint8_t cl_pixel_column(const cl_pixel_glyph* g, uint8_t x) {",
         "  return CL_PIXEL_BYTE(&cl_pixel_columns[g->offset + x]);",
@@ -163,7 +182,10 @@ def json_font(font):
             "glyphs": [
                 {"code": code, "char": chr(code), "name": g.name, "columns": g.columns(), **({"join": True} if g.join else {})}
                 for code, g in font.items()
+                if g.alias_of is None
             ],
+            "aliases": {str(code): g.alias_of for code, g in font.items() if g.alias_of is not None},
+            "ignored": list(IGNORED),
         },
         ensure_ascii=False,
         indent=1,
@@ -172,14 +194,11 @@ def json_font(font):
 
 def micropython_module(font):
     codes = list(font)
-    cols, offsets, widths, joins = bytearray(), [], bytearray(), []
-    for code in codes:
-        g = font[code]
-        offsets.append(len(cols))
-        widths.append(g.width)
-        cols.extend(g.columns())
-        if g.join:
-            joins.append(code)
+    store, offset_of = column_store(font)
+    cols = bytearray(store)
+    offsets = [offset_of[c] for c in codes]
+    widths = bytearray(font[c].width for c in codes)
+    joins = [c for c in codes if font[c].join]
     lines = [
         f'"""{FAMILY} {VERSION} for MicroPython and CircuitPython: a 5 by 7 pixel font with accents and symbols.',
         "",
@@ -199,6 +218,7 @@ def micropython_module(font):
         f"_OFFSETS = {tuple(offsets)!r}",
         f"_WIDTHS = {bytes(widths)!r}",
         f"_JOIN = {tuple(joins)!r}",
+        f"_IGNORED = {IGNORED!r}  # variation selectors and the zero-width joiner: drawn as nothing",
         f"_COLUMNS = {bytes(cols)!r}",
         "",
         "",
@@ -226,18 +246,20 @@ def micropython_module(font):
         "def columns(text, missing=\"?\"):",
         '    """Text laid out as a bytearray of columns, one dark column between characters; unknown ones draw as missing."""',
         "    out = bytearray()",
-        "    previous_joins = False",
-        "    for n, char in enumerate(text):",
+        "    first, previous_joins = True, False",
+        "    for char in text:",
+        "        if ord(char) in _IGNORED:",
+        "            continue",
         "        g = glyph(char)",
         "        if g is None:",
         "            g = glyph(missing) if missing else None",
         "            if g is None:",
         "                continue",
         "        joins = ord(char) in _JOIN",
-        "        if n and not (previous_joins and joins):",
+        "        if not first and not (previous_joins and joins):",
         "            out.append(0)",
         "        out.extend(g)",
-        "        previous_joins = joins",
+        "        first, previous_joins = False, joins",
         "    return out",
         "",
     ]
@@ -253,7 +275,10 @@ def python_data(font):
         "",
         f'VERSION = "{VERSION}"',
         "",
-        "# code point: (name, columns with bit 0 the top row, joins)",
+        "# Variation selectors and the zero-width joiner: drawn as nothing, taking no room.",
+        f"IGNORED = frozenset({set(IGNORED)!r})",
+        "",
+        "# code point: (name, columns with bit 0 the top row, joins); an alias repeats its glyph's entry",
         "GLYPHS = {",
     ]
     for code, g in font.items():
@@ -368,7 +393,7 @@ def _round(p):
     return (round(p[0]), round(p[1]))
 
 
-def truetype(font, style):
+def truetype(font, style, aliases):
     from fontTools.fontBuilder import FontBuilder
     from fontTools.misc.timeTools import timestampFromString
     from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -378,7 +403,9 @@ def truetype(font, style):
     names = [".notdef"] + [f"u{code:04X}" for code in font]
     fb = FontBuilder(1000, isTTF=True)
     fb.setupGlyphOrder(names)
-    fb.setupCharacterMap({code: f"u{code:04X}" for code in font})
+    cmap = {code: f"u{code:04X}" for code in font}
+    cmap.update({code: f"u{target:04X}" for code, target in aliases.items()})
+    fb.setupCharacterMap(cmap)
     glyphs, metrics = {}, {}
     pen = TTGlyphPen(None)
     pen.moveTo((UNIT, 0))
@@ -443,7 +470,7 @@ SYMBOL_NOTES = {
 }
 
 
-def glyph_list(font):
+def glyph_list(font, aliases):
     """docs/glyphs.md: what the font covers, and every symbol with its code point."""
     import unicodedata
 
@@ -486,22 +513,36 @@ def glyph_list(font):
         name = unicodedata.name(chr(c), g.name).title() if c < 0xE000 or c > 0xF8FF else g.name
         shown = chr(c) if not 0xE000 <= c <= 0xF8FF else ""
         out.append(f"| {shown} | U+{c:04X} | {name} | {g.width} | {SYMBOL_NOTES.get(c, '')} |")
+    out += [
+        "",
+        "## Emoji that draw as a symbol",
+        "",
+        "Phone keyboards type emoji, so these characters draw as the symbol beside them (`source/aliases.txt`).",
+        "The variation selectors U+FE0E and U+FE0F, which phones put after an emoji, and the zero-width joiner U+200D draw as nothing.",
+        "",
+        "| Emoji | Code point | Draws as |",
+        "|---|---|---|",
+    ]
+    for c, target in aliases.items():
+        out.append(f"| {chr(c)} | U+{c:04X} | {chr(target)} U+{target:04X} |")
     out.append("")
     return "\n".join(out)
 
 
 def outputs(font):
     """{path relative to the repo: bytes} for every generated file."""
+    aliases = load_aliases(font)
+    every = with_aliases(font)  # the glyphs and their aliases
     files = {
-        "docs/glyphs.md": glyph_list(font).encode(),
-        "dist/c/cheerlights_pixel.h": c_header(font).encode(),
-        "dist/micropython/cheerlights_pixel.py": micropython_module(font).encode(),
-        "dist/cheerlights-pixel.json": json_font(font).encode(),
-        "dist/cheerlights-pixel.bdf": bdf(font).encode(),
-        "python/cheerlights_pixel/_glyphs.py": python_data(font).encode(),
+        "docs/glyphs.md": glyph_list(font, aliases).encode(),
+        "dist/c/cheerlights_pixel.h": c_header(every).encode(),
+        "dist/micropython/cheerlights_pixel.py": micropython_module(every).encode(),
+        "dist/cheerlights-pixel.json": json_font(every).encode(),
+        "dist/cheerlights-pixel.bdf": bdf(every).encode(),
+        "python/cheerlights_pixel/_glyphs.py": python_data(every).encode(),
     }
     for style, base in (("pixel", "CheerLightsPixel-Regular"), ("led", "CheerLightsPixelLED-Regular")):
-        tt = truetype(font, style)
+        tt = truetype(font, style, aliases)
         for flavor, ext in ((None, ".ttf"), ("woff2", ".woff2")):
             tt.flavor = flavor
             buf = io.BytesIO()

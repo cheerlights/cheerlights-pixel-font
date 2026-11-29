@@ -22,10 +22,10 @@ print(font.blocks("CheerLights ♥"))
 ```
 
 ```text
-▄▀▀▀▄ █                      █     ▀       █      █             ▄██▄██▄
-█     █▀▀▀▄ ▄▀▀▀▄ ▄▀▀▀▄ █▄▀▀ █     █ ▄▀▀▀█ █▀▀▀▄ ▀█▀▀ ▄▀▀▀▀     ███████
-█   ▄ █   █ █▀▀▀▀ █▀▀▀▀ █    █     █ ▀▄▄▄█ █   █  █    ▀▀▀▄      ▀███▀
- ▀▀▀  ▀   ▀  ▀▀▀▀  ▀▀▀▀ ▀     ▀▀▀▀ ▀  ▄▄▄▀ ▀   ▀   ▀▀ ▀▀▀▀         ▀
+▄▀▀▀▄ █                      █     ▀       █      █            ▄██▄██▄
+█     █▀▀▀▄ ▄▀▀▀▄ ▄▀▀▀▄ █▄▀▀ █     █ ▄▀▀▀█ █▀▀▀▄ ▀█▀▀ ▄▀▀▀▀    ███████
+█   ▄ █   █ █▀▀▀▀ █▀▀▀▀ █    █     █ ▀▄▄▄█ █   █  █    ▀▀▀▄     ▀███▀
+ ▀▀▀  ▀   ▀  ▀▀▀▀  ▀▀▀▀ ▀     ▀▀▀▀ ▀  ▄▄▄▀ ▀   ▀   ▀▀ ▀▀▀▀        ▀
 ```
 
 `font.columns(text)` gives the pixels themselves, one number per column with bit 0 the top row, for drawing on any display.
@@ -91,6 +91,7 @@ uv run examples/terminal/cheerlights_color.py
 
 - 365 glyphs: printable ASCII, Latin-1, Latin Extended-A, and Romanian's ș and ț, so names like Zoë, Müller, Łódź, and Ștefan scroll as they are written.
 - Symbols for lights and seasons: lightbulb, Christmas light, LED, string of lights, globe, heart, star, snowflake, tree, bell, ornament, gift, snowman, pumpkin, ghost, bat, and skull, with the rest listed in [the glyph list](https://github.com/cheerlights/cheerlights-pixel-font/blob/main/docs/glyphs.md).
+- Emoji typed on a phone draw as the symbol they mean: ❤️, 💚, and 💜 as the heart, ⭐ as the star, 🌍 as the globe.
 - A string of lights that joins: several in a row make one unbroken string.
 - Letters take only the columns they need, from 1 for `i` to 5 for `m`, with one dark column between them, so scrolling text reads quickly.
 - Rounded corners, a dotted zero, and descenders on g, j, p, q, and y.

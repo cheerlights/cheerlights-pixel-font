@@ -9,7 +9,7 @@
 The font covers printable ASCII, Latin-1, Latin Extended-A, and symbols such as the heart, the
 snowflake, the pumpkin, and a string of lights. Licensed under the SIL Open Font License 1.1.
 """
-from ._glyphs import GLYPHS, VERSION
+from ._glyphs import GLYPHS, IGNORED, VERSION
 
 __all__ = ["ROWS", "VERSION", "Glyph", "glyph", "columns", "rows", "dots", "blocks", "colored", "covers"]
 __version__ = VERSION
@@ -44,19 +44,22 @@ def glyph(char):
 
 
 def covers(text):
-    """Whether the font has a glyph for every character of text."""
-    return all(ord(c) in GLYPHS for c in text)
+    """Whether the font has a glyph for every character of text (variation selectors and joiners need none)."""
+    return all(ord(c) in GLYPHS or ord(c) in IGNORED for c in text)
 
 
 def columns(text, missing="?"):
     """Text laid out as a list of columns (bit 0 the top row), one dark column between characters.
 
     A character the font does not have draws as `missing`; pass missing=None to leave it out.
+    Emoji such as the red heart draw as the font's symbol, and the variation selectors after them draw as nothing.
     Two joining characters (the string of lights) sit flush, so a row of them is one unbroken string.
     """
     out = []
     previous = None
     for char in text:
+        if ord(char) in IGNORED:
+            continue
         g = glyph(char) or (glyph(missing) if missing else None)
         if g is None:
             continue

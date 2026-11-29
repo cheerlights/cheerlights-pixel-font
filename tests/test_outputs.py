@@ -13,18 +13,29 @@ ROOT = os.path.normpath(os.path.join(HERE, ".."))
 DIST = os.path.join(ROOT, "dist")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "python"))
-from font import ROWS, build  # noqa: E402
+from font import IGNORED, ROWS, build, load_aliases  # noqa: E402
 
 import cheerlights_pixel  # noqa: E402
 
 FONT = build()
+ALIASES = load_aliases(FONT)
+EMOJI = "❤️ \U0001F49A ⭐ \U0001F30D ✅"  # as a phone types them, the heart with its variation selector
 SAMPLES = [
     "Hello, world!",
     "Zoë Müller Łódź Ștefăn",
     "♥\U0001F383\U0001F384 25°",
     " joined",
     "unknown 中",
+    EMOJI,
 ]
+
+
+def test_emoji_draw_as_the_symbols_they_mean():
+    heart, star = list(FONT[0x2665].columns()), list(FONT[0x2605].columns())
+    assert cheerlights_pixel.columns("❤️") == heart
+    assert cheerlights_pixel.columns("⭐️‍") == star
+    assert cheerlights_pixel.columns("a️b") == cheerlights_pixel.columns("ab")
+    assert cheerlights_pixel.covers(EMOJI)
 
 
 def test_generated_files_match_the_sources():
@@ -39,6 +50,8 @@ def test_json_holds_every_glyph():
     for code, g in FONT.items():
         assert by_code[code]["columns"] == g.columns()
         assert by_code[code].get("join", False) == g.join
+    assert {int(k): v for k, v in data["aliases"].items()} == ALIASES
+    assert data["ignored"] == list(IGNORED)
 
 
 def parse_bdf(path):
@@ -63,9 +76,11 @@ def parse_bdf(path):
 
 def test_bdf_matches_the_sources():
     glyphs = parse_bdf(os.path.join(DIST, "cheerlights-pixel.bdf"))
-    assert set(glyphs) == set(FONT)
+    assert set(glyphs) == set(FONT) | set(ALIASES)
     for code, g in FONT.items():
         assert glyphs[code] == g.rows, f"U+{code:04X}"
+    for code, target in ALIASES.items():
+        assert glyphs[code] == FONT[target].rows, f"U+{code:04X}"
 
 
 def raster(face, char, size, hinting):
@@ -114,7 +129,9 @@ def test_fonts_name_and_map_every_glyph():
     for name in ("CheerLightsPixel-Regular", "CheerLightsPixelLED-Regular"):
         for ext in (".ttf", ".woff2"):
             tt = TTFont(os.path.join(DIST, "fonts", name + ext))
-            assert set(tt.getBestCmap()) == set(FONT)
+            cmap = tt.getBestCmap()
+            assert set(cmap) == set(FONT) | set(ALIASES)
+            assert all(cmap[code] == cmap[target] for code, target in ALIASES.items())
             assert tt["name"].getDebugName(13).startswith("This Font Software is licensed under the SIL Open Font License")
             assert tt["OS/2"].fsType == 0  # installable embedding, as the OFL allows
 
@@ -158,3 +175,13 @@ def test_c_header_compiles_as_cpp(tmp_path):
     exe = tmp_path / "use.exe"
     subprocess.run([compiler("g++", "c++", "clang++"), "-Wall", "-Wextra", "-Werror", "-I", os.path.join(DIST, "c"), str(source), "-o", str(exe)], check=True)
     assert subprocess.run([str(exe)]).returncode == 0
+
+
+@pytest.mark.skipif(compiler("gcc", "cc", "clang") is None, reason="needs a C compiler")
+def test_c_example_prints_the_text(tmp_path):
+    exe = tmp_path / "print_text.exe"
+    flags = ["-std=c99", "-Wall", "-Wextra", "-Werror", "-I", os.path.join(DIST, "c")]
+    subprocess.run([compiler("gcc", "cc", "clang"), *flags, os.path.join(ROOT, "examples", "c", "print_text.c"), "-o", str(exe)], check=True)
+    out = subprocess.run([str(exe)], input="Hi ❤️\n".encode("utf-8"), capture_output=True, check=True).stdout.decode()
+    expected = cheerlights_pixel.rows("Hi ♥", on="#", off=" ")
+    assert out.splitlines() == expected

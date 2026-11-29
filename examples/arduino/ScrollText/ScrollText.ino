@@ -23,7 +23,9 @@ void layOut(const char* text) {
   int joins = 0;
   for (const char* p = text; *p;) {
     cl_pixel_glyph g;
-    if (!cl_pixel_find(cl_pixel_next(&p), &g) && !cl_pixel_find('?', &g)) continue;
+    uint32_t code = cl_pixel_next(&p);
+    if (cl_pixel_ignored(code)) continue;  // the variation selector after an emoji draws as nothing
+    if (!cl_pixel_find(code, &g) && !cl_pixel_find('?', &g)) continue;
     int j = g.flags & CL_PIXEL_JOIN;
     if (columnCount && !(joins && j)) columns[columnCount++] = 0;
     for (uint8_t x = 0; x < g.width && columnCount < (int)sizeof columns; x++) columns[columnCount++] = cl_pixel_column(&g, x);

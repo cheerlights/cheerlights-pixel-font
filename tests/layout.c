@@ -17,6 +17,7 @@ int main(int argc, char** argv) {
     while (*p) {
       cl_pixel_glyph g;
       uint32_t code = cl_pixel_next(&p);
+      if (cl_pixel_ignored(code)) continue;
       if (!cl_pixel_find(code, &g) && !cl_pixel_find('?', &g)) continue;
       int j = g.flags & CL_PIXEL_JOIN;
       if (!first && !(joins && j)) printf("0 ");

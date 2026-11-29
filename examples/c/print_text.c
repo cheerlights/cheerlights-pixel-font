@@ -20,7 +20,9 @@ int main(void) {
   int joins = 0;
   for (const char* p = text; *p;) {
     cl_pixel_glyph g;
-    if (!cl_pixel_find(cl_pixel_next(&p), &g) && !cl_pixel_find('?', &g)) continue;
+    uint32_t code = cl_pixel_next(&p);
+    if (cl_pixel_ignored(code)) continue;  // the variation selector after an emoji draws as nothing
+    if (!cl_pixel_find(code, &g) && !cl_pixel_find('?', &g)) continue;
     int j = g.flags & CL_PIXEL_JOIN;
     if (count && !(joins && j)) columns[count++] = 0;  // one dark column between glyphs
     for (uint8_t x = 0; x < g.width; x++) columns[count++] = cl_pixel_column(&g, x);

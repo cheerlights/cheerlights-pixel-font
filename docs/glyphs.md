@@ -47,3 +47,39 @@ The four in the private use area show only in this font; elsewhere they show as 
 | 📶 | U+1F4F6 | Antenna With Bars | 7 |  |
 | 🔔 | U+1F514 | Bell | 7 |  |
 | 🦇 | U+1F987 | Bat | 7 |  |
+
+## Emoji that draw as a symbol
+
+Phone keyboards type emoji, so these characters draw as the symbol beside them (`source/aliases.txt`).
+The variation selectors U+FE0E and U+FE0F, which phones put after an emoji, and the zero-width joiner U+200D draw as nothing.
+
+| Emoji | Code point | Draws as |
+|---|---|---|
+| ☻ | U+263B | ☺ U+263A |
+| ⛄ | U+26C4 | ☃ U+2603 |
+| ✅ | U+2705 | ✓ U+2713 |
+| ✔ | U+2714 | ✓ U+2713 |
+| ❤ | U+2764 | ♥ U+2665 |
+| ➡ | U+27A1 | → U+2192 |
+| ⬅ | U+2B05 | ← U+2190 |
+| ⭐ | U+2B50 | ★ U+2605 |
+| 🌍 | U+1F30D | 🌐 U+1F310 |
+| 🌎 | U+1F30E | 🌐 U+1F310 |
+| 🌏 | U+1F30F | 🌐 U+1F310 |
+| 🌞 | U+1F31E | ☀ U+2600 |
+| 🌟 | U+1F31F | ★ U+2605 |
+| 🎵 | U+1F3B5 | ♪ U+266A |
+| 🎶 | U+1F3B6 | ♪ U+266A |
+| 💙 | U+1F499 | ♥ U+2665 |
+| 💚 | U+1F49A | ♥ U+2665 |
+| 💛 | U+1F49B | ♥ U+2665 |
+| 💜 | U+1F49C | ♥ U+2665 |
+| 🖤 | U+1F5A4 | ♥ U+2665 |
+| 😊 | U+1F60A | ☺ U+263A |
+| 🙂 | U+1F642 | ☺ U+263A |
+| 🤍 | U+1F90D | ♥ U+2665 |
+| 🤎 | U+1F90E | ♥ U+2665 |
+| 🧡 | U+1F9E1 | ♥ U+2665 |
+| 🩵 | U+1FA75 | ♥ U+2665 |
+| 🩶 | U+1FA76 | ♥ U+2665 |
+| 🩷 | U+1FA77 | ♥ U+2665 |

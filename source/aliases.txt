@@ -1,0 +1,34 @@
+# CheerLights Pixel: other characters that draw as a glyph the font has.
+#
+# Phone keyboards type emoji, and many of them mean a symbol the font draws: the red heart emoji is
+# U+2764, the font's heart is U+2665. Each line maps one character to the glyph it draws as.
+# Format: U+<character> = U+<glyph>  name
+
+U+2764 = U+2665  heavy black heart, the red heart emoji
+U+1F9E1 = U+2665  orange heart
+U+1F49B = U+2665  yellow heart
+U+1F49A = U+2665  green heart
+U+1F499 = U+2665  blue heart
+U+1F49C = U+2665  purple heart
+U+1F90D = U+2665  white heart
+U+1F5A4 = U+2665  black heart
+U+1F90E = U+2665  brown heart
+U+1FA77 = U+2665  pink heart
+U+1FA75 = U+2665  light blue heart
+U+1FA76 = U+2665  grey heart
+U+2B50 = U+2605  white medium star
+U+1F31F = U+2605  glowing star
+U+26C4 = U+2603  snowman without snow
+U+1F30D = U+1F310  globe showing Europe and Africa
+U+1F30E = U+1F310  globe showing the Americas
+U+1F30F = U+1F310  globe showing Asia and Australia
+U+2714 = U+2713  heavy check mark
+U+2705 = U+2713  check mark button
+U+1F3B5 = U+266A  musical note
+U+1F3B6 = U+266A  musical notes
+U+263B = U+263A  black smiling face
+U+1F642 = U+263A  slightly smiling face
+U+1F60A = U+263A  smiling face with smiling eyes
+U+1F31E = U+2600  sun with face
+U+2B05 = U+2190  leftwards black arrow
+U+27A1 = U+2192  black rightwards arrow

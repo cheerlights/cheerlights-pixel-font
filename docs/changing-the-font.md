@@ -8,6 +8,8 @@ Change a source file, build, and run the tests; never edit a file in `dist/` by 
 - `source/glyphs.txt`: printable ASCII and the symbols.
 - `source/latin.txt`: Latin letters with shapes of their own (Æ, ß, Ø, Ł, ð, þ), Latin-1 signs, punctuation, the 5-row capitals that take accents, and the dotless i and j.
 - `source/marks.txt`: the accent marks.
+- `source/aliases.txt`: other characters that draw as a glyph the font has, such as the red heart emoji U+2764 as the heart U+2665.
+  The variation selectors U+FE0E and U+FE0F and the zero-width joiner U+200D draw as nothing; in C, skip them with `cl_pixel_ignored()`.
 
 A glyph is a header line and 8 rows of `#` (lit) and `.` (dark):
 

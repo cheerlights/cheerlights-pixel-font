@@ -49,6 +49,7 @@ class Glyph:
     rows: list[str]
     join: bool = False
     built_from: tuple[str, str] | None = None  # (base, mark) for a built letter
+    alias_of: int | None = None  # for another character that draws as this glyph (aliases.txt)
     tags: list[str] = field(default_factory=list)
 
     @property
@@ -189,6 +190,41 @@ def build():
     for code in REQUIRED:
         if code not in out:
             out[code] = compose(code, glyphs, parts, marks)
+    return dict(sorted(out.items()))
+
+
+# Characters that draw as nothing and take no room: the variation selectors phones put after an emoji
+# (U+2764 U+FE0F is the red heart emoji) and the zero-width joiner that glues emoji together.
+IGNORED = (0x200D, 0xFE0E, 0xFE0F)
+
+
+def load_aliases(font):
+    """{character: glyph it draws as} from source/aliases.txt."""
+    aliases = {}
+    for n, line in enumerate(open(os.path.join(SRC, "aliases.txt"), encoding="utf-8"), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        words = line.split()
+        if len(words) < 3 or words[1] != "=" or not words[0].startswith("U+") or not words[2].startswith("U+"):
+            raise SourceError(f"aliases.txt:{n}: expected U+<character> = U+<glyph> <name>")
+        code, target = int(words[0][2:], 16), int(words[2][2:], 16)
+        if code in font:
+            raise SourceError(f"aliases.txt:{n}: U+{code:04X} has a glyph of its own")
+        if target not in font:
+            raise SourceError(f"aliases.txt:{n}: U+{target:04X} is not in the font")
+        if code in aliases or code in IGNORED:
+            raise SourceError(f"aliases.txt:{n}: U+{code:04X} listed twice")
+        aliases[code] = target
+    return dict(sorted(aliases.items()))
+
+
+def with_aliases(font):
+    """The font plus an entry for each alias, drawn as its glyph and marked with alias_of, sorted by code point."""
+    out = dict(font)
+    for code, target in load_aliases(font).items():
+        g = font[target]
+        out[code] = Glyph(code, g.name, g.rows, join=g.join, alias_of=target)
     return dict(sorted(out.items()))
 
 
