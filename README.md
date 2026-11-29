@@ -12,7 +12,7 @@ It comes as a C header for Arduino and ESP32, a MicroPython module, a BDF font f
 In Python, draw text in a terminal:
 
 ```bash
-pip install git+https://github.com/cheerlights/cheerlights-pixel-font
+pip install cheerlights-pixel-font
 ```
 
 ```python
