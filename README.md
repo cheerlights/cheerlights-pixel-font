@@ -21,12 +21,7 @@ import cheerlights_pixel as font
 print(font.blocks("CheerLights ♥"))
 ```
 
-```text
-▄▀▀▀▄ █                      █     ▀       █      █            ▄██▄██▄
-█     █▀▀▀▄ ▄▀▀▀▄ ▄▀▀▀▄ █▄▀▀ █     █ ▄▀▀▀█ █▀▀▀▄ ▀█▀▀ ▄▀▀▀▀    ███████
-█   ▄ █   █ █▀▀▀▀ █▀▀▀▀ █    █     █ ▀▄▄▄█ █   █  █    ▀▀▀▄     ▀███▀
- ▀▀▀  ▀   ▀  ▀▀▀▀  ▀▀▀▀ ▀     ▀▀▀▀ ▀  ▄▄▄▀ ▀   ▀   ▀▀ ▀▀▀▀        ▀
-```
+![What it prints: CheerLights and a heart in solid pixel letters, four terminal lines tall](https://github.com/cheerlights/cheerlights-pixel-font/raw/main/images/blocks.png)
 
 `font.columns(text)` gives the pixels themselves, one number per column with bit 0 the top row, for drawing on any display.
 `font.dots(text)` draws one character per pixel, and `font.colored(art, (255, 40, 30))` adds a 24-bit terminal color.

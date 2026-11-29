@@ -8,7 +8,7 @@
 
     uv run tools/images.py
 
-Writes images/hero.png, images/scroll.gif, images/specimen.png, images/specimen-latin.png, images/symbols.png.
+Writes images/hero.png, images/blocks.png, images/scroll.gif, images/specimen.png, images/specimen-latin.png, images/symbols.png.
 """
 import os
 import sys
@@ -187,6 +187,32 @@ def scroll_gif(path):
     return len(frames)
 
 
+def terminal_blocks(text, cell=10, ink=(235, 235, 225), ground=(24, 24, 28), pad=24):
+    """What font.blocks(text) prints, drawn the way a terminal draws it.
+
+    Each character is one cell, twice as tall as it is wide; the half-block characters fill its top half, its
+    bottom half, or all of it. A Markdown code block spaces its lines apart, which a terminal does not, so the
+    README shows this image instead of the text.
+    """
+    sys.path.insert(0, os.path.join(ROOT, "python"))
+    import cheerlights_pixel  # noqa: PLC0415  the package in this repository, not an installed copy
+
+    lines = cheerlights_pixel.blocks(text).split("\n")
+    width = max(len(line) for line in lines)
+    img = Image.new("RGB", (pad * 2 + width * cell, pad * 2 + len(lines) * cell * 2), ground)
+    d = ImageDraw.Draw(img)
+    halves = {"▀": (True, False), "▄": (False, True), "█": (True, True)}
+    for row, line in enumerate(lines):
+        for col, ch in enumerate(line):
+            top, bottom = halves.get(ch, (False, False))
+            x, y = pad + col * cell, pad + row * cell * 2
+            if top:
+                d.rectangle([x, y, x + cell - 1, y + cell - 1], fill=ink)
+            if bottom:
+                d.rectangle([x, y + cell, x + cell - 1, y + cell * 2 - 1], fill=ink)
+    return img
+
+
 def sheet(lines, pitch=10):
     return panel([(layout(t, FONT), c) for t, c in lines], pitch=pitch)
 
@@ -196,6 +222,7 @@ def main():
     hero().save(os.path.join(OUT, "hero.png"), optimize=True)
     banner().save(os.path.join(OUT, "banner.png"), optimize=True)
     lights_strip().save(os.path.join(OUT, "lights.png"), optimize=True)
+    terminal_blocks("CheerLights ♥").save(os.path.join(OUT, "blocks.png"), optimize=True)
     frames = scroll_gif(os.path.join(OUT, "scroll.gif"))
 
     sheet([
@@ -220,7 +247,7 @@ def main():
     sym_lines = [(" ".join(ch for ch, _ in named[i : i + 14]), CHEER["green"]) for i in range(0, len(named), 14)]
     sym_lines.append(("" * 12, per_glyph_colors("" * 12, BULBS, wire=WIRE)))
     sheet(sym_lines, pitch=12).save(os.path.join(OUT, "symbols.png"), optimize=True)
-    print(f"wrote hero.png, scroll.gif ({frames} frames), specimen.png, specimen-latin.png, symbols.png in images/")
+    print(f"wrote hero.png, blocks.png, scroll.gif ({frames} frames), specimen.png, specimen-latin.png, symbols.png in images/")
 
 
 if __name__ == "__main__":
