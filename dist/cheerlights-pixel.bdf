@@ -12,7 +12,7 @@ DEFAULT_CHAR 63
 COPYRIGHT "Copyright 2026 The CheerLights Pixel Font Authors (https://github.com/cheerlights/cheerlights-pixel-font)"
 NOTICE "SIL Open Font License 1.1 (https://openfontlicense.org)"
 ENDPROPERTIES
-CHARS 426
+CHARS 427
 STARTCHAR U+0020
 ENCODING 32
 SWIDTH 375 0
@@ -5697,6 +5697,21 @@ D8
 00
 C0
 00
+ENDCHAR
+STARTCHAR U+E005
+ENCODING 57349
+SWIDTH 750 0
+DWIDTH 6 0
+BBX 5 8 0 -1
+BITMAP
+70
+70
+50
+88
+F8
+88
+50
+20
 ENDCHAR
 STARTCHAR U+1F308
 ENCODING 127752

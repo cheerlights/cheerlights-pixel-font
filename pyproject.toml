@@ -1,6 +1,6 @@
 [project]
 name = "cheerlights-pixel-font"
-version = "1.1.0"
+version = "1.2.0"
 description = "CheerLights Pixel: a 5 by 7 pixel font for LED matrices, small screens, and terminals, with accents and symbols."
 readme = "README.md"
 requires-python = ">=3.9"

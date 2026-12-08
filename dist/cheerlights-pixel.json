@@ -1,6 +1,6 @@
 {
  "name": "CheerLights Pixel",
- "version": "1.1.0",
+ "version": "1.2.0",
  "license": "OFL-1.1",
  "copyright": "Copyright 2026 The CheerLights Pixel Font Authors (https://github.com/cheerlights/cheerlights-pixel-font)",
  "rows": 8,
@@ -4252,6 +4252,18 @@
     0,
     27,
     27
+   ]
+  },
+  {
+   "code": 57349,
+   "char": "",
+   "name": "cheerlights",
+   "columns": [
+    56,
+    87,
+    147,
+    87,
+    56
    ]
   },
   {

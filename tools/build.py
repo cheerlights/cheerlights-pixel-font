@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from font import IGNORED, ROOT, ROWS, build, load_aliases, with_aliases  # noqa: E402
 
 FAMILY = "CheerLights Pixel"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 COPYRIGHT = "Copyright 2026 The CheerLights Pixel Font Authors (https://github.com/cheerlights/cheerlights-pixel-font)"
 LICENSE_LINE = "SIL Open Font License 1.1 (https://openfontlicense.org)"
 DIST = os.path.join(ROOT, "dist")
@@ -464,6 +464,7 @@ def truetype(font, style, aliases):
 
 SYMBOL_NOTES = {
     0xE002: "joins: a row of them is one unbroken string; private use",
+    0xE005: "the CheerLights bulb, the CheerLights app's mark; private use",
 }
 PRIVATE_NOTE = "no Unicode character exists; private use"
 NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
