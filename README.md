@@ -4,6 +4,7 @@
 
 A 5 by 7 pixel font for LED matrices, small screens, and terminals, with accented letters and symbols such as a heart, a pumpkin, and a string of lights.
 It comes as a C header for Arduino and ESP32, a MicroPython module, a BDF font for CircuitPython, a Python package, and TrueType and web fonts, all built from one set of hand-drawn glyphs.
+Try it live, see it on LED panels, and browse every glyph at [cheerlights.github.io/pixel-font](https://cheerlights.github.io/pixel-font/).
 
 ![Text scrolling across a strip of LEDs: CheerLights, a heart, Zoë's tree is red, a tree, ¡Feliz año!, a pumpkin](https://github.com/cheerlights/cheerlights-pixel-font/raw/main/images/scroll.gif)
 
@@ -46,7 +47,7 @@ for (const char* p = "Zo\xc3\xab \xe2\x99\xa5"; *p;) {  // "Zoë ♥" as UTF-8
 }
 ```
 
-With PlatformIO, add `lib_deps = https://github.com/cheerlights/cheerlights-pixel-font.git#v1.0.0` instead of copying the header.
+With PlatformIO, add `lib_deps = https://github.com/cheerlights/cheerlights-pixel-font.git#v1.1.0` instead of copying the header.
 On AVR boards such as the Uno the glyph data stays in flash, so the whole font costs no RAM.
 [`examples/arduino/ScrollText`](https://github.com/cheerlights/cheerlights-pixel-font/blob/main/examples/arduino/ScrollText/ScrollText.ino) scrolls a message across an 8 by 32 NeoPixel panel, and [`examples/arduino/UnoR4Matrix`](https://github.com/cheerlights/cheerlights-pixel-font/blob/main/examples/arduino/UnoR4Matrix/UnoR4Matrix.ino) across the 12 by 8 LED matrix built into the Arduino UNO R4 WiFi.
 
@@ -84,8 +85,8 @@ uv run examples/terminal/cheerlights_color.py
 
 ![Every symbol in the font, and a string of lights in four colors](https://github.com/cheerlights/cheerlights-pixel-font/raw/main/images/symbols.png)
 
-- 365 glyphs: printable ASCII, Latin-1, Latin Extended-A, and Romanian's ș and ț, so names like Zoë, Müller, Łódź, and Ștefan scroll as they are written.
-- Symbols for lights and seasons: lightbulb, Christmas light, LED, string of lights, globe, heart, star, snowflake, tree, bell, ornament, gift, snowman, pumpkin, ghost, bat, and skull, with the rest listed in [the glyph list](https://github.com/cheerlights/cheerlights-pixel-font/blob/main/docs/glyphs.md).
+- 385 glyphs: printable ASCII, Latin-1, Latin Extended-A, and Romanian's ș and ț, so names like Zoë, Müller, Łódź, and Ștefan scroll as they are written.
+- Symbols for lights and seasons: lightbulb, Christmas light, LED, string of lights, globe, heart, star, snowflake, tree, bell, ornament, gift, snowman, pumpkin, ghost, bat, skull, rain, a fallen leaf, sparkles, a rainbow, fireworks, and a candle, with the rest listed in [the glyph list](https://github.com/cheerlights/cheerlights-pixel-font/blob/main/docs/glyphs.md).
 - Emoji typed on a phone draw as the symbol they mean: ❤️, 💚, and 💜 as the heart, ⭐ as the star, 🌍 as the globe.
 - A string of lights that joins: several in a row make one unbroken string.
 - Letters take only the columns they need, from 1 for `i` to 5 for `m`, with one dark column between them, so scrolling text reads quickly.
@@ -107,7 +108,7 @@ uv run examples/terminal/cheerlights_color.py
 
 - Latin scripts only: no Greek, Cyrillic, or CJK characters.
 - Capitals with a mark above, such as É and Å, are drawn 5 rows tall so the mark fits in the 8-row cell.
-- The Christmas light, LED, string of lights, and ornament have no Unicode characters, so they sit in the private use area (U+E000 to U+E003) and show only in this font.
+- The Christmas light, LED, string of lights, ornament, and pixels have no Unicode characters, so they sit in the private use area (U+E000 to U+E004) and show only in this font.
 - The TrueType and web fonts draw exactly at multiples of 8 pixels, but a renderer that auto-hints, such as FreeType 2.14's light hinting on many Linux desktops, can lift an accent a pixel at 8 and 16 pixels; the C, MicroPython, BDF, and JSON files always draw exactly.
 - `ScrollText` compiles for the Uno and the ESP32-S3, and `UnoR4Matrix` for the UNO R4 WiFi, whose drawing code ran on a board on 2026-11-29; the MicroPython and CircuitPython examples have not been run on a board yet, though the BDF loads in CircuitPython's `bitmap_font` on a computer.
 

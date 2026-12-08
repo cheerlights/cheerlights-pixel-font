@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from font import IGNORED, ROOT, ROWS, build, load_aliases, with_aliases  # noqa: E402
 
 FAMILY = "CheerLights Pixel"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 COPYRIGHT = "Copyright 2026 The CheerLights Pixel Font Authors (https://github.com/cheerlights/cheerlights-pixel-font)"
 LICENSE_LINE = "SIL Open Font License 1.1 (https://openfontlicense.org)"
 DIST = os.path.join(ROOT, "dist")
@@ -463,11 +463,18 @@ def truetype(font, style, aliases):
 
 
 SYMBOL_NOTES = {
-    0xE000: "no Unicode character exists; private use",
-    0xE001: "no Unicode character exists; private use",
     0xE002: "joins: a row of them is one unbroken string; private use",
-    0xE003: "no Unicode character exists; private use",
 }
+PRIVATE_NOTE = "no Unicode character exists; private use"
+NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+
+
+def is_private(c):
+    return 0xE000 <= c <= 0xF8FF
+
+
+def count_words(n):
+    return NUMBER_WORDS[n] if n < len(NUMBER_WORDS) else str(n)
 
 
 def glyph_list(font, aliases):
@@ -503,16 +510,18 @@ def glyph_list(font, aliases):
         "## Symbols",
         "",
         "Type a symbol as its character. In C or C++, write it as UTF-8: `u8\"\\u2665\"`, or the bytes `\"\\xe2\\x99\\xa5\"`.",
-        "The four in the private use area show only in this font; elsewhere they show as an empty box.",
+        f"The {count_words(sum(1 for c in symbols if is_private(c)))} in the private use area show only in this font;"
+        " elsewhere they show as an empty box.",
         "",
         "| Symbol | Code point | Name | Width | Notes |",
         "|---|---|---|---|---|",
     ]
     for c in symbols:
         g = font[c]
-        name = unicodedata.name(chr(c), g.name).title() if c < 0xE000 or c > 0xF8FF else g.name
-        shown = chr(c) if not 0xE000 <= c <= 0xF8FF else ""
-        out.append(f"| {shown} | U+{c:04X} | {name} | {g.width} | {SYMBOL_NOTES.get(c, '')} |")
+        name = g.name if is_private(c) else unicodedata.name(chr(c), g.name).title()
+        shown = "" if is_private(c) else chr(c)
+        note = SYMBOL_NOTES.get(c, PRIVATE_NOTE if is_private(c) else "")
+        out.append(f"| {shown} | U+{c:04X} | {name} | {g.width} | {note} |")
     out += [
         "",
         "## Emoji that draw as a symbol",
