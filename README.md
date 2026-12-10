@@ -75,6 +75,9 @@ On a web page, use the WOFF2 font at a multiple of 8 pixels so each font pixel f
 
 `CheerLightsPixelLED-Regular` draws each pixel as a round LED instead ([`examples/web`](https://github.com/cheerlights/cheerlights-pixel-font/blob/main/examples/web/index.html)).
 
+The [Pixel Marquee widget](https://widgets.cheerlights.com/marquee.html) scrolls the live CheerLights color across an LED sign in a browser.
+It loads `dist/cheerlights-pixel.json` from jsDelivr and lights one dot for each set bit of each column, as the C and MicroPython excerpts do ([source](https://github.com/cheerlights/cheerlights-javascript-widgets/blob/main/marquee.html)).
+
 In a terminal, show the live CheerLights color's name in that color:
 
 ```bash
